@@ -1,0 +1,2763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cefuroxime ADME - Interactive 3D Experience</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-light: #3b82f6;
+            --primary-dark: #1d4ed8;
+            --secondary: #7c3aed;
+            --absorption: #059669;
+            --absorption-light: #d1fae5;
+            --distribution: #2563eb;
+            --distribution-light: #dbeafe;
+            --metabolism: #d97706;
+            --metabolism-light: #fef3c7;
+            --excretion: #dc2626;
+            --excretion-light: #fee2e2;
+            --dark: #1e293b;
+            --gray-900: #0f172a;
+            --gray-700: #334155;
+            --gray-600: #475569;
+            --gray-500: #64748b;
+            --gray-400: #94a3b8;
+            --gray-300: #cbd5e1;
+            --gray-200: #e2e8f0;
+            --gray-100: #f1f5f9;
+            --gray-50: #f8fafc;
+            --white: #ffffff;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+            --shadow-md: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+            --shadow-lg: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+            --shadow-xl: 0 25px 50px -12px rgba(0,0,0,0.25);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--gray-50);
+            color: var(--gray-900);
+            overflow-x: hidden;
+            line-height: 1.7;
+        }
+
+        /* ==================== LOADING SCREEN ==================== */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--white), var(--gray-100));
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader {
+            width: 60px;
+            height: 60px;
+            border: 4px solid var(--gray-200);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .loading-icon {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            animation: pulse-icon 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse-icon {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .loading-text {
+            margin-top: 20px;
+            font-size: 1.1rem;
+            color: var(--gray-500);
+            font-weight: 500;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ==================== NAVIGATION ==================== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 12px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 1000;
+            border-bottom: 1px solid var(--gray-200);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+
+        .logo-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.1rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 6px;
+        }
+
+        .nav-link {
+            padding: 10px 18px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--gray-600);
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .nav-link:hover {
+            color: var(--primary);
+            background: var(--gray-100);
+        }
+
+        .nav-link.active {
+            color: var(--primary);
+            background: rgba(37, 99, 235, 0.1);
+            border-color: var(--primary);
+        }
+
+        .nav-link.absorption:hover, .nav-link.absorption.active { 
+            color: var(--absorption);
+            background: var(--absorption-light);
+            border-color: var(--absorption);
+        }
+        .nav-link.distribution:hover, .nav-link.distribution.active { 
+            color: var(--distribution);
+            background: var(--distribution-light);
+            border-color: var(--distribution);
+        }
+        .nav-link.metabolism:hover, .nav-link.metabolism.active { 
+            color: var(--metabolism);
+            background: var(--metabolism-light);
+            border-color: var(--metabolism);
+        }
+        .nav-link.excretion:hover, .nav-link.excretion.active { 
+            color: var(--excretion);
+            background: var(--excretion-light);
+            border-color: var(--excretion);
+        }
+
+        /* ==================== HERO SECTION ==================== */
+        .hero {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            padding: 120px 50px 80px;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--white) 0%, var(--gray-100) 100%);
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('images/hero-bg.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0.12;
+            z-index: 0;
+        }
+
+        .hero-gradient {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(ellipse at 30% 20%, rgba(37, 99, 235, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 70% 80%, rgba(124, 58, 237, 0.08) 0%, transparent 50%);
+            z-index: 1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: var(--white);
+            border: 1px solid var(--gray-200);
+            border-radius: 50px;
+            font-size: 0.85rem;
+            color: var(--primary);
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
+            font-weight: 500;
+        }
+
+        .hero h1 {
+            font-size: 3.2rem;
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 24px;
+            color: var(--gray-900);
+        }
+
+        .hero h1 span {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-description {
+            font-size: 1.1rem;
+            color: var(--gray-600);
+            margin-bottom: 32px;
+            line-height: 1.8;
+        }
+
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border: 1px solid var(--gray-200);
+            border-radius: 16px;
+            padding: 16px 12px;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary);
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            color: var(--gray-500);
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.5);
+        }
+
+        .btn-secondary {
+            background: var(--white);
+            color: var(--gray-700);
+            border: 2px solid var(--gray-300);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-50);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* ==================== MOLECULE DISPLAY - FIXED ==================== */
+        .molecule-container {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .molecule-display {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .molecule-image-wrapper {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background: var(--white);
+            border-radius: 24px;
+            box-shadow: var(--shadow-xl);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+        }
+
+        .molecule-image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .molecule-image-wrapper video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .molecule-info {
+            position: absolute;
+            bottom: -30px;
+            left: 20px;
+            right: 20px;
+            background: var(--white);
+            padding: 20px 24px;
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--gray-200);
+        }
+
+        .molecule-info h4 {
+            font-size: 0.8rem;
+            color: var(--gray-500);
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .molecule-formula {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.2rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .molecule-details {
+            display: flex;
+            gap: 20px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--gray-200);
+        }
+
+        .molecule-detail {
+            font-size: 0.85rem;
+            color: var(--gray-600);
+        }
+
+        .molecule-detail strong {
+            color: var(--gray-900);
+        }
+
+        /* ==================== SECTION STYLES ==================== */
+        .section {
+            padding: 100px 50px;
+        }
+
+        .section-light {
+            background: var(--white);
+        }
+
+        .section-gray {
+            background: var(--gray-50);
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            background: rgba(37, 99, 235, 0.1);
+            border-radius: 50px;
+            font-size: 0.8rem;
+            color: var(--primary);
+            margin-bottom: 16px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 16px;
+            color: var(--gray-900);
+        }
+
+        .section-subtitle {
+            font-size: 1.1rem;
+            color: var(--gray-500);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* ==================== ADME OVERVIEW CARDS ==================== */
+        .adme-overview {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 60px;
+        }
+
+        .adme-overview-card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 28px;
+            border: 1px solid var(--gray-200);
+            transition: all 0.4s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .adme-overview-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+        }
+
+        .adme-overview-card.absorption::before { background: var(--absorption); }
+        .adme-overview-card.distribution::before { background: var(--distribution); }
+        .adme-overview-card.metabolism::before { background: var(--metabolism); }
+        .adme-overview-card.excretion::before { background: var(--excretion); }
+
+        .adme-overview-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .adme-overview-card .card-letter {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 3.5rem;
+            font-weight: 800;
+            opacity: 0.08;
+            line-height: 1;
+        }
+
+        .adme-overview-card.absorption .card-letter { color: var(--absorption); }
+        .adme-overview-card.distribution .card-letter { color: var(--distribution); }
+        .adme-overview-card.metabolism .card-letter { color: var(--metabolism); }
+        .adme-overview-card.excretion .card-letter { color: var(--excretion); }
+
+        .card-icon-wrapper {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+        }
+
+        .adme-overview-card.absorption .card-icon-wrapper { 
+            background: var(--absorption-light); 
+            color: var(--absorption); 
+        }
+        .adme-overview-card.distribution .card-icon-wrapper { 
+            background: var(--distribution-light); 
+            color: var(--distribution); 
+        }
+        .adme-overview-card.metabolism .card-icon-wrapper { 
+            background: var(--metabolism-light); 
+            color: var(--metabolism); 
+        }
+        .adme-overview-card.excretion .card-icon-wrapper { 
+            background: var(--excretion-light); 
+            color: var(--excretion); 
+        }
+
+        .adme-overview-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 10px;
+            color: var(--gray-900);
+        }
+
+        .adme-overview-card p {
+            color: var(--gray-500);
+            font-size: 0.9rem;
+            margin-bottom: 16px;
+            line-height: 1.6;
+        }
+
+        .card-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .card-tag {
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+        }
+
+        .adme-overview-card.absorption .card-tag { 
+            background: var(--absorption-light); 
+            color: var(--absorption); 
+        }
+        .adme-overview-card.distribution .card-tag { 
+            background: var(--distribution-light); 
+            color: var(--distribution); 
+        }
+        .adme-overview-card.metabolism .card-tag { 
+            background: var(--metabolism-light); 
+            color: var(--metabolism); 
+        }
+        .adme-overview-card.excretion .card-tag { 
+            background: var(--excretion-light); 
+            color: var(--excretion); 
+        }
+
+        /* ==================== ADME DETAIL SECTIONS - FIXED IMAGES ==================== */
+        .adme-detail-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            padding: 80px 50px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .adme-detail-section:last-child {
+            border-bottom: none;
+        }
+
+        .adme-detail-section.reverse {
+            direction: rtl;
+        }
+
+        .adme-detail-section.reverse > * {
+            direction: ltr;
+        }
+
+        .adme-detail-content {
+            padding: 20px 0;
+        }
+
+        .adme-detail-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .adme-detail-badge.absorption {
+            background: var(--absorption-light);
+            color: var(--absorption);
+        }
+        .adme-detail-badge.distribution {
+            background: var(--distribution-light);
+            color: var(--distribution);
+        }
+        .adme-detail-badge.metabolism {
+            background: var(--metabolism-light);
+            color: var(--metabolism);
+        }
+        .adme-detail-badge.excretion {
+            background: var(--excretion-light);
+            color: var(--excretion);
+        }
+
+        .adme-detail-content h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--gray-900);
+        }
+
+        .adme-detail-content > p {
+            font-size: 1.05rem;
+            color: var(--gray-600);
+            margin-bottom: 30px;
+            line-height: 1.8;
+        }
+
+        .detail-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .detail-stat-item {
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            padding: 14px 16px;
+        }
+
+        .detail-stat-item h4 {
+            font-size: 0.7rem;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .detail-stat-item p {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        /* FIXED: Image/Video Container */
+        .adme-detail-visual {
+            position: relative;
+            width: 100%;
+        }
+
+        .adme-visual-wrapper {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+            background: var(--gray-100);
+        }
+
+        .adme-visual-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .adme-visual-wrapper video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .video-play-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 70px;
+            height: 70px;
+            background: var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--primary);
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .video-play-btn:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .video-play-btn.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* ==================== INTERACTIVE BODY SECTION - FIXED ==================== */
+        .body-section {
+            padding: 100px 50px;
+            background: var(--white);
+        }
+
+        .body-container {
+            display: grid;
+            grid-template-columns: 450px 1fr;
+            gap: 50px;
+            align-items: start;
+        }
+
+        .body-visual {
+            position: sticky;
+            top: 100px;
+        }
+
+        .body-image-wrapper {
+            position: relative;
+            background: linear-gradient(135deg, var(--gray-50), var(--white));
+            border-radius: 24px;
+            padding: 20px;
+            border: 1px solid var(--gray-200);
+            box-shadow: var(--shadow);
+        }
+
+        /* FIXED: Body image sizing */
+        .body-image-container {
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .body-image-container img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .organ-hotspot {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: white;
+            transition: all 0.3s ease;
+            animation: pulse-ring 2s infinite;
+            z-index: 10;
+            border: 3px solid white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .organ-hotspot:hover {
+            transform: scale(1.15);
+            animation: none;
+        }
+
+        .organ-hotspot.active {
+            transform: scale(1.2);
+            animation: none;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.3);
+        }
+
+        /* Adjusted hotspot positions for body diagram */
+        .organ-hotspot.brain { 
+            top: 8%; 
+            left: 50%; 
+            transform: translateX(-50%);
+            background: var(--distribution); 
+        }
+        .organ-hotspot.blood { 
+            top: 22%; 
+            left: 50%; 
+            transform: translateX(-50%);
+            background: var(--distribution); 
+        }
+        .organ-hotspot.liver { 
+            top: 35%; 
+            left: 35%; 
+            background: var(--metabolism); 
+        }
+        .organ-hotspot.stomach { 
+            top: 35%; 
+            left: 60%; 
+            background: var(--absorption); 
+        }
+        .organ-hotspot.kidney { 
+            top: 45%; 
+            left: 30%; 
+            background: var(--excretion); 
+        }
+        .organ-hotspot.intestine { 
+            top: 50%; 
+            left: 50%; 
+            transform: translateX(-50%);
+            background: var(--absorption); 
+        }
+
+        .organ-hotspot.active {
+            transform: scale(1.2);
+        }
+
+        .organ-hotspot.brain.active,
+        .organ-hotspot.blood.active,
+        .organ-hotspot.intestine.active {
+            transform: translateX(-50%) scale(1.2);
+        }
+
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4), var(--shadow-md); }
+            70% { box-shadow: 0 0 0 10px rgba(37, 99, 235, 0), var(--shadow-md); }
+            100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0), var(--shadow-md); }
+        }
+
+        .body-info-panel {
+            background: var(--white);
+            border: 1px solid var(--gray-200);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .panel-header {
+            padding: 28px;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: var(--gray-50);
+        }
+
+        .panel-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            flex-shrink: 0;
+        }
+
+        .panel-header-text h3 {
+            font-size: 1.4rem;
+            color: var(--gray-900);
+            margin-bottom: 4px;
+        }
+
+        .panel-header-text p {
+            font-size: 0.9rem;
+            color: var(--gray-500);
+        }
+
+        .panel-content {
+            padding: 28px;
+        }
+
+        .panel-description {
+            font-size: 1rem;
+            color: var(--gray-600);
+            line-height: 1.8;
+            margin-bottom: 24px;
+        }
+
+        .panel-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .panel-stat {
+            background: var(--gray-50);
+            border-radius: 12px;
+            padding: 14px;
+        }
+
+        .panel-stat-label {
+            font-size: 0.7rem;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .panel-stat-value {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--gray-900);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* FIXED: Panel image */
+        .panel-image-wrapper {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border-radius: 16px;
+            overflow: hidden;
+            background: var(--gray-100);
+        }
+
+        .panel-image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* ==================== TIMELINE SECTION - FIXED ==================== */
+        .journey-section {
+            padding: 100px 50px;
+            background: linear-gradient(180deg, var(--gray-50) 0%, var(--white) 100%);
+        }
+
+        .timeline {
+            position: relative;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(to bottom, 
+                var(--absorption), 
+                var(--distribution), 
+                var(--metabolism), 
+                var(--excretion)
+            );
+            border-radius: 2px;
+            transform: translateX(-50%);
+        }
+
+        .timeline-item {
+            display: flex;
+            justify-content: flex-end;
+            padding-right: calc(50% + 40px);
+            position: relative;
+            margin-bottom: 60px;
+        }
+
+        .timeline-item:nth-child(even) {
+            justify-content: flex-start;
+            padding-right: 0;
+            padding-left: calc(50% + 40px);
+        }
+
+        .timeline-card {
+            max-width: 400px;
+            background: var(--white);
+            border: 1px solid var(--gray-200);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+        .timeline-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* FIXED: Timeline card image */
+        .timeline-card-image-wrapper {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            background: var(--gray-100);
+        }
+
+        .timeline-card-image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .timeline-card-content {
+            padding: 24px;
+        }
+
+        .timeline-time {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .timeline-item:nth-child(1) .timeline-time { color: var(--absorption); }
+        .timeline-item:nth-child(2) .timeline-time { color: var(--distribution); }
+        .timeline-item:nth-child(3) .timeline-time { color: var(--metabolism); }
+        .timeline-item:nth-child(4) .timeline-time { color: var(--excretion); }
+
+        .timeline-card h3 {
+            font-size: 1.15rem;
+            color: var(--gray-900);
+            margin-bottom: 10px;
+        }
+
+        .timeline-card p {
+            font-size: 0.9rem;
+            color: var(--gray-500);
+            line-height: 1.6;
+        }
+
+        .timeline-marker {
+            position: absolute;
+            left: 50%;
+            top: 30px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+            transform: translateX(-50%);
+            z-index: 10;
+            box-shadow: var(--shadow-md);
+            border: 4px solid white;
+        }
+
+        .timeline-item:nth-child(1) .timeline-marker { background: var(--absorption); }
+        .timeline-item:nth-child(2) .timeline-marker { background: var(--distribution); }
+        .timeline-item:nth-child(3) .timeline-marker { background: var(--metabolism); }
+        .timeline-item:nth-child(4) .timeline-marker { background: var(--excretion); }
+
+        /* ==================== CHARTS SECTION ==================== */
+        .charts-section {
+            padding: 100px 50px;
+            background: var(--white);
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+        }
+
+        .chart-card {
+            background: var(--white);
+            border: 1px solid var(--gray-200);
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .chart-card h3 {
+            font-size: 1.05rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--gray-900);
+        }
+
+        .chart-card h3 i {
+            color: var(--primary);
+        }
+
+        .chart-container {
+            height: 280px;
+            position: relative;
+        }
+
+        /* ==================== CLINICAL SECTION ==================== */
+        .clinical-section {
+            padding: 100px 50px;
+            background: var(--gray-50);
+        }
+
+        .clinical-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .clinical-card {
+            background: var(--white);
+            border: 1px solid var(--gray-200);
+            border-radius: 20px;
+            padding: 28px;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .clinical-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .clinical-card-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .clinical-card-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(37, 99, 235, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .clinical-card h3 {
+            font-size: 1.1rem;
+            color: var(--gray-900);
+        }
+
+        .clinical-card ul {
+            list-style: none;
+        }
+
+        .clinical-card li {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--gray-100);
+            color: var(--gray-600);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+
+        .clinical-card li:last-child {
+            border-bottom: none;
+        }
+
+        .clinical-card li i {
+            color: var(--absorption);
+            margin-top: 3px;
+            font-size: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        /* ==================== INTERACTIONS SECTION - FIXED ==================== */
+        .interactions-section {
+            padding: 100px 50px;
+            background: var(--white);
+        }
+
+        .interactions-header {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 40px;
+            align-items: center;
+            margin-bottom: 50px;
+        }
+
+        /* FIXED: Interactions image */
+        .interactions-image-wrapper {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            background: var(--gray-100);
+        }
+
+        .interactions-image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .interactions-intro h2 {
+            font-size: 2rem;
+            color: var(--gray-900);
+            margin-bottom: 12px;
+        }
+
+        .interactions-intro p {
+            font-size: 1.05rem;
+            color: var(--gray-500);
+            line-height: 1.7;
+        }
+
+        .interactions-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .interactions-table {
+            width: 100%;
+            min-width: 700px;
+            background: var(--white);
+            border: 1px solid var(--gray-200);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            border-collapse: collapse;
+        }
+
+        .interactions-table th,
+        .interactions-table td {
+            padding: 16px 20px;
+            text-align: left;
+        }
+
+        .interactions-table th {
+            background: var(--gray-50);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+            color: var(--gray-600);
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .interactions-table tbody tr {
+            border-bottom: 1px solid var(--gray-100);
+            transition: background 0.2s ease;
+        }
+
+        .interactions-table tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        .interactions-table tbody tr:hover {
+            background: var(--gray-50);
+        }
+
+        .interactions-table td {
+            color: var(--gray-700);
+            font-size: 0.9rem;
+        }
+
+        .severity-badge {
+            display: inline-flex;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .severity-badge.high {
+            background: var(--excretion-light);
+            color: var(--excretion);
+        }
+
+        .severity-badge.moderate {
+            background: var(--metabolism-light);
+            color: var(--metabolism);
+        }
+
+        .severity-badge.low {
+            background: var(--absorption-light);
+            color: var(--absorption);
+        }
+
+        /* ==================== MECHANISM SECTION - FIXED ==================== */
+        .mechanism-section {
+            padding: 100px 50px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+        }
+
+        .mechanism-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .mechanism-content h2 {
+            font-size: 2.3rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .mechanism-content > p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+
+        .mechanism-points {
+            list-style: none;
+        }
+
+        .mechanism-points li {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 14px 0;
+            font-size: 1rem;
+            opacity: 0.95;
+        }
+
+        .mechanism-points li i {
+            font-size: 1.1rem;
+            margin-top: 3px;
+            flex-shrink: 0;
+        }
+
+        /* FIXED: Mechanism image */
+        .mechanism-image-wrapper {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: var(--shadow-xl);
+            background: rgba(255,255,255,0.1);
+        }
+
+        .mechanism-image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* ==================== REFERENCES SECTION ==================== */
+        .references-section {
+            padding: 100px 50px;
+            background: var(--gray-50);
+        }
+
+        .references-grid {
+            display: grid;
+            gap: 14px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .reference-item {
+            padding: 18px 22px;
+            background: var(--white);
+            border-left: 4px solid var(--primary);
+            border-radius: 0 12px 12px 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .reference-item p {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+            line-height: 1.7;
+        }
+
+        .reference-item a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .reference-item a:hover {
+            text-decoration: underline;
+        }
+
+        /* ==================== FOOTER ==================== */
+        footer {
+            padding: 50px;
+            background: var(--gray-900);
+            color: white;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .footer-logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .footer-text {
+            color: var(--gray-400);
+            font-size: 0.85rem;
+            margin-top: 8px;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--gray-400);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        /* ==================== RESPONSIVE DESIGN ==================== */
+        @media (max-width: 1200px) {
+            .hero {
+                grid-template-columns: 1fr;
+                text-align: center;
+                padding: 120px 30px 80px;
+            }
+            
+            .hero-stats {
+                grid-template-columns: repeat(4, 1fr);
+                max-width: 500px;
+                margin: 0 auto 32px;
+            }
+            
+            .cta-buttons {
+                justify-content: center;
+            }
+            
+            .molecule-container {
+                max-width: 400px;
+                margin: 40px auto 0;
+            }
+            
+            .adme-overview {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .adme-detail-section {
+                grid-template-columns: 1fr;
+                padding: 60px 30px;
+            }
+            
+            .adme-detail-section.reverse {
+                direction: ltr;
+            }
+            
+            .body-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .body-visual {
+                position: relative;
+                top: 0;
+                max-width: 400px;
+                margin: 0 auto 40px;
+            }
+            
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .clinical-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .mechanism-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .interactions-header {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            
+            .interactions-image-wrapper {
+                max-width: 400px;
+                margin: 0 auto;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 12px 20px;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            
+            .hero-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .section {
+                padding: 60px 20px;
+            }
+            
+            .section-title {
+                font-size: 1.8rem;
+            }
+            
+            .adme-overview {
+                grid-template-columns: 1fr;
+            }
+            
+            .adme-detail-section {
+                padding: 40px 20px;
+            }
+            
+            .timeline::before {
+                left: 25px;
+            }
+            
+            .timeline-item,
+            .timeline-item:nth-child(even) {
+                padding-left: 70px;
+                padding-right: 0;
+                justify-content: flex-start;
+            }
+            
+            .timeline-marker {
+                left: 25px;
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+            }
+            
+            .timeline-card {
+                max-width: 100%;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        /* ==================== ANIMATIONS ==================== */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .slide-left {
+            opacity: 0;
+            transform: translateX(-40px);
+            transition: all 0.6s ease;
+        }
+
+        .slide-left.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .slide-right {
+            opacity: 0;
+            transform: translateX(40px);
+            transition: all 0.6s ease;
+        }
+
+        .slide-right.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--gray-100);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gray-400);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gray-500);
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-icon">
+            <i class="fas fa-pills"></i>
+        </div>
+        <div class="loader"></div>
+        <p class="loading-text">Loading Cefuroxime ADME Experience...</p>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-pills"></i>
+            </div>
+            <span>Cefuroxime ADME</span>
+        </div>
+        <div class="nav-links">
+            <a href="#hero" class="nav-link active">Home</a>
+            <a href="#adme-overview" class="nav-link">Overview</a>
+            <a href="#absorption" class="nav-link absorption">Absorption</a>
+            <a href="#distribution" class="nav-link distribution">Distribution</a>
+            <a href="#metabolism" class="nav-link metabolism">Metabolism</a>
+            <a href="#excretion" class="nav-link excretion">Excretion</a>
+            <a href="#clinical" class="nav-link">Clinical</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-gradient"></div>
+        
+        <div class="hero-content">
+            <div class="hero-badge">
+                <i class="fas fa-microscope"></i>
+                Second-Generation Cephalosporin Antibiotic
+            </div>
+            <h1>Understanding <span>Cefuroxime</span> Pharmacokinetics</h1>
+            <p class="hero-description">
+                Explore the complete ADME journey of Cefuroxime through an immersive interactive experience. 
+                Discover how this essential β-lactam antibiotic is absorbed, distributed, metabolized, and excreted in the human body.
+            </p>
+            <div class="hero-stats">
+                <div class="stat-card">
+                    <div class="stat-value">~50%</div>
+                    <div class="stat-label">Bioavailability</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">33%</div>
+                    <div class="stat-label">Protein Binding</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">1-2h</div>
+                    <div class="stat-label">Half-Life</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">50L</div>
+                    <div class="stat-label">Vol. Distribution</div>
+                </div>
+            </div>
+            <div class="cta-buttons">
+                <a href="#adme-overview" class="btn btn-primary">
+                    <i class="fas fa-play"></i>
+                    Start ADME Journey
+                </a>
+                <a href="#mechanism" class="btn btn-secondary">
+                    <i class="fas fa-atom"></i>
+                    Mechanism of Action
+                </a>
+            </div>
+        </div>
+        
+        <div class="molecule-container">
+            <div class="molecule-display">
+                <div class="molecule-image-wrapper">
+                    <video autoplay loop muted playsinline poster="images/cefuroxime-3d.png">
+                        <source src="videos/molecule-rotation.mp4" type="video/mp4">
+                    </video>
+                    <!-- Fallback if video doesn't load -->
+                    <!-- <img src="images/cefuroxime-3d.png" alt="Cefuroxime 3D Molecule"> -->
+                </div>
+                <div class="molecule-info">
+                    <h4>Molecular Formula</h4>
+                    <div class="molecule-formula">C₁₆H₁₆N₄O₈S</div>
+                    <div class="molecule-details">
+                        <span class="molecule-detail"><strong>MW:</strong> 424.39 g/mol</span>
+                        <span class="molecule-detail"><strong>Class:</strong> β-Lactam</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ADME Overview Section -->
+    <section class="section section-gray" id="adme-overview">
+        <div class="section-header fade-in">
+            <div class="section-badge">
+                <i class="fas fa-route"></i>
+                Drug Journey
+            </div>
+            <h2 class="section-title">ADME Process Overview</h2>
+            <p class="section-subtitle">
+                The four fundamental pharmacokinetic processes that determine how Cefuroxime behaves in your body
+            </p>
+        </div>
+
+        <div class="adme-overview">
+            <div class="adme-overview-card absorption fade-in" onclick="scrollToSection('absorption')">
+                <span class="card-letter">A</span>
+                <div class="card-icon-wrapper">
+                    <i class="fas fa-arrow-down"></i>
+                </div>
+                <h3>Absorption</h3>
+                <p>Cefuroxime axetil prodrug is absorbed from the GI tract and converted to active drug</p>
+                <div class="card-tags">
+                    <span class="card-tag">F = 37-52%</span>
+                    <span class="card-tag">Tmax = 2-3h</span>
+                </div>
+            </div>
+
+            <div class="adme-overview-card distribution fade-in" onclick="scrollToSection('distribution')">
+                <span class="card-letter">D</span>
+                <div class="card-icon-wrapper">
+                    <i class="fas fa-project-diagram"></i>
+                </div>
+                <h3>Distribution</h3>
+                <p>Widely distributed to body tissues including respiratory tract and inflamed meninges</p>
+                <div class="card-tags">
+                    <span class="card-tag">Vd = 50L</span>
+                    <span class="card-tag">PPB = 33-50%</span>
+                </div>
+            </div>
+
+            <div class="adme-overview-card metabolism fade-in" onclick="scrollToSection('metabolism')">
+                <span class="card-letter">M</span>
+                <div class="card-icon-wrapper">
+                    <i class="fas fa-cogs"></i>
+                </div>
+                <h3>Metabolism</h3>
+                <p>Minimal hepatic metabolism - excreted largely unchanged in active form</p>
+                <div class="card-tags">
+                    <span class="card-tag">No CYP450</span>
+                    <span class="card-tag">Ester hydrolysis</span>
+                </div>
+            </div>
+
+            <div class="adme-overview-card excretion fade-in" onclick="scrollToSection('excretion')">
+                <span class="card-letter">E</span>
+                <div class="card-icon-wrapper">
+                    <i class="fas fa-sign-out-alt"></i>
+                </div>
+                <h3>Excretion</h3>
+                <p>Primarily eliminated unchanged via kidneys through glomerular filtration</p>
+                <div class="card-tags">
+                    <span class="card-tag">t½ = 1-2h</span>
+                    <span class="card-tag">>95% renal</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Detailed ADME Sections -->
+    <section class="section-light" id="adme-details">
+        
+        <!-- Absorption -->
+        <div class="adme-detail-section" id="absorption">
+            <div class="adme-detail-content slide-left">
+                <div class="adme-detail-badge absorption">
+                    <i class="fas fa-arrow-down"></i>
+                    Phase 1: Absorption
+                </div>
+                <h2>Gastrointestinal Absorption</h2>
+                <p>
+                    Cefuroxime axetil is an acetoxyethyl ester prodrug specifically designed to enhance oral bioavailability. 
+                    Upon ingestion, it's absorbed primarily in the small intestine where esterases in the intestinal mucosa 
+                    rapidly hydrolyze the ester bond, releasing active cefuroxime directly into the portal circulation.
+                </p>
+                <div class="detail-stats-grid">
+                    <div class="detail-stat-item">
+                        <h4>Bioavailability</h4>
+                        <p style="color: var(--absorption);">37-52% (fasted) → 52-65% (fed)</p>
+                    </div>
+                    <div class="detail-stat-item">
+                        <h4>Peak Time (Tmax)</h4>
+                        <p style="color: var(--absorption);">2-3 hours</p>
+                    </div>
+                    <div class="detail-stat-item">
+                        <h4>Food Effect</h4>
+                        <p style="color: var(--absorption);">↑ Absorption by 40-50%</p>
+                    </div>
+                    <div class="detail-stat-item">
+                        <h4>Cmax (250mg dose)</h4>
+                        <p style="color: var(--absorption);">4-8 μg/mL</p>
+                    </div>
+                </div>
+            </div>
+            <div class="adme-detail-visual slide-right">
+                <div class="adme-visual-wrapper">
+                    <video id="absorptionVideo" poster="images/absorption-gi.jpg" muted loop>
+                        <source src="videos/absorption-animation.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <div class="video-play-btn" onclick="playVideo('absorptionVideo', this)">
+                    <i class="fas fa-play"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Distribution -->
+        <div class="adme-detail-section reverse" id="distribution">
+            <div class="adme-detail-content slide-right">
+                <div class="adme-detail-badge distribution">
+                    <i class="fas fa-project-diagram"></i>
+                    Phase 2: Distribution
+                </div>
+                <h2>Tissue Distribution</h2>
+                <p>
+                    Once absorbed, cefuroxime distributes widely throughout body fluids and tissues. 
+                    It achieves therapeutic concentrations in the respiratory tract, skin, soft tissues, and bones. 
+                    Importantly, it crosses the blood-brain barrier when meninges are inflamed, making it useful for bacterial meningitis.
+                </p>
+                <div class="detail-stats-grid">
+                    <div class="detail-stat-item">
+                        <h4>Volume of Distribution</h4>
+                        <p style="color: var(--distribution);">50L (0.25 L/kg)</p>
+                    </div>
+                    <div class="detail-stat-item">
+                        <h4>Protein Binding</h4>
+                        <p style="color: var(--distribution);">33-50% (albumin)</p>
+                    </div>
+                    <div class="detail-stat-item">
+                        <h4>CSF Penetration</h4>
+                        <p style="color: var(--distribution);">10-20% (inflamed)</p>
+                    </div>
+                    <div class="detail-stat-item">
+                        <h4>Distribution Space</h4>
+                        <p style="color: var(--distribution);">Extracellular fluid</p>
+                    </div>
+                </div>
+            </div>
+            <div class="adme-detail-visual slide-left">
+                <div class="adme-visual-wrapper">
+                    <video id="distributionVideo" poster="images/distribution-blood.jpg" muted loop>
+                        <source src="videos/bloodflow-distribution.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <div class="video-play-btn" onclick="playVideo('distributionVideo', this)">
+                    <i class="fas fa-play"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metabolism -->
+        <div class="adme-detail-section" id="metabolism">
+            <div class="adme-detail-content slide-left">
+                <div class="adme-detail-badge metabolism">
+                    <i class="fas fa-cogs"></i>
+                    Phase 3: Metabolism
+                </div>
+                <h2>Minimal Hepatic Biotransformation</h2>
+                <p>
+                    Unlike many drugs, cefuroxime undergoes minimal hepatic metabolism. The only significant biotransformation 
+                    is the hydrolysis of the prodrug (cefuroxime axetil) during intestinal absorption. The active drug itself 
+                    is excreted largely unchanged, which has important clinical implications for drug interactions and dosing.
+                </p>
+                <div class="detail-stats-grid">
+                    <div class="detail-stat-item">
+                        <h4>Hepatic Metabolism</h4>
+                        <p style="color: var(--metabolism);">Minimal (<10%)</p>
+                    </div>
+                    <div class="detail-stat-item">
+                        <h4>CYP450 Involvement</h4>
+                        <p style="color: var(--metabolism);">None significant</p>
+                    </div>
+                    <div class="detail-stat-item">
+                        <h4>Active Metabolites</h4>
+                        <p style="color: var(--metabolism);">None produced</p>
+                    </div>
+                    <div class="detail-stat-item">
+                        <h4>Hepatic Adjustment</h4>
+                        <p style="color: var(--metabolism);">Not required</p>
+                    </div>
+                </div>
+            </div>
+            <div class="adme-detail-visual slide-right">
+                <div class="adme-visual-wrapper">
+                    <img src="images/metabolism-liver.jpg" alt="Liver Metabolism">
+                </div>
+            </div>
+        </div>
+
+        <!-- Excretion -->
+        <div class="adme-detail-section reverse" id="excretion">
+            <div class="adme-detail-content slide-right">
+                <div class="adme-detail-badge excretion">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Phase 4: Excretion
+                </div>
+                <h2>Renal Elimination</h2>
+                <p>
+                    Cefuroxime is primarily eliminated through the kidneys via both glomerular filtration and active 
+                    tubular secretion. More than 95% is excreted unchanged in the urine, with approximately 50% eliminated 
+                    within the first 8 hours. This renal-dependent clearance necessitates dose adjustments in patients with impaired kidney function.
+                </p>
+                <div class="detail-stats-grid">
+                    <div class="detail-stat-item">
+                        <h4>Half-Life</h4>
+                        <p style="color: var(--excretion);">1-2 hours (normal renal)</p>
+                    </div>
+                    <div class="detail-stat-item">
+                        <h4>Renal Excretion</h4>
+                        <p style="color: var(--excretion);">>95% unchanged</p>
+                    </div>
+                    <div class="detail-stat-item">
+                        <h4>Clearance</h4>
+                        <p style="color: var(--excretion);">~200 mL/min</p>
+                    </div>
+                    <div class="detail-stat-item">
+                        <h4>Dose Adjustment</h4>
+                        <p style="color: var(--excretion);">CrCl <30 mL/min</p>
+                    </div>
+                </div>
+            </div>
+            <div class="adme-detail-visual slide-left">
+                <div class="adme-visual-wrapper">
+                    <video id="excretionVideo" poster="images/excretion-kidney.jpg" muted loop>
+                        <source src="videos/kidney-filtration.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <div class="video-play-btn" onclick="playVideo('excretionVideo', this)">
+                    <i class="fas fa-play"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Body Section -->
+    <section class="body-section" id="body-explorer">
+        <div class="section-header fade-in">
+            <div class="section-badge">
+                <i class="fas fa-user"></i>
+                Interactive
+            </div>
+            <h2 class="section-title">Explore Drug Distribution</h2>
+            <p class="section-subtitle">
+                Click on different organs to see how Cefuroxime interacts with each body system
+            </p>
+        </div>
+
+        <div class="body-container">
+            <div class="body-visual fade-in">
+                <div class="body-image-wrapper">
+                    <div class="body-image-container">
+                        <img src="images/human-body-anatomy.png" alt="Human Body Anatomy">
+                        
+                        <div class="organ-hotspot brain" data-organ="brain" title="Brain">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <div class="organ-hotspot blood" data-organ="blood" title="Heart/Blood">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <div class="organ-hotspot liver" data-organ="liver" title="Liver">
+                            <i class="fas fa-disease"></i>
+                        </div>
+                        <div class="organ-hotspot stomach" data-organ="stomach" title="Stomach">
+                            <i class="fas fa-capsules"></i>
+                        </div>
+                        <div class="organ-hotspot kidney" data-organ="kidney" title="Kidneys">
+                            <i class="fas fa-filter"></i>
+                        </div>
+                        <div class="organ-hotspot intestine" data-organ="intestine" title="Intestines">
+                            <i class="fas fa-wave-square"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="body-info-panel fade-in" id="organPanel">
+                <div class="panel-header">
+                    <div class="panel-icon" id="panelIcon" style="background: rgba(37, 99, 235, 0.1); color: var(--primary);">
+                        <i class="fas fa-hand-pointer"></i>
+                    </div>
+                    <div class="panel-header-text">
+                        <h3 id="panelTitle">Select an Organ</h3>
+                        <p id="panelSubtitle">Click on any highlighted organ to explore</p>
+                    </div>
+                </div>
+                <div class="panel-content">
+                    <p class="panel-description" id="panelDescription">
+                        Click on any of the highlighted organs in the body diagram to learn how Cefuroxime 
+                        interacts with that specific organ during its journey through the body. Each organ plays 
+                        a unique role in the ADME process.
+                    </p>
+                    <div class="panel-stats" id="panelStats">
+                        <div class="panel-stat">
+                            <div class="panel-stat-label">ADME Phase</div>
+                            <div class="panel-stat-value">All Phases</div>
+                        </div>
+                        <div class="panel-stat">
+                            <div class="panel-stat-label">Clinical Relevance</div>
+                            <div class="panel-stat-value">Select an organ</div>
+                        </div>
+                    </div>
+                    <div class="panel-image-wrapper">
+                        <img src="images/hospital-clinical.jpg" alt="Clinical" id="panelImage">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Timeline Journey -->
+    <section class="journey-section" id="journey">
+        <div class="section-header fade-in">
+            <div class="section-badge">
+                <i class="fas fa-clock"></i>
+                Timeline
+            </div>
+            <h2 class="section-title">The Drug Journey</h2>
+            <p class="section-subtitle">Follow Cefuroxime's path through your body from ingestion to elimination</p>
+        </div>
+
+        <div class="timeline">
+            <div class="timeline-item fade-in">
+                <div class="timeline-card">
+                    <div class="timeline-card-image-wrapper">
+                        <img src="images/pill-tablet.png" alt="Oral Administration">
+                    </div>
+                    <div class="timeline-card-content">
+                        <div class="timeline-time">0 - 30 minutes</div>
+                        <h3>Oral Administration</h3>
+                        <p>Cefuroxime axetil tablet is swallowed and begins dissolving in the stomach. The acidic environment starts breaking down the tablet coating.</p>
+                    </div>
+                </div>
+                <div class="timeline-marker">
+                    <i class="fas fa-pills"></i>
+                </div>
+            </div>
+
+            <div class="timeline-item fade-in">
+                <div class="timeline-card">
+                    <div class="timeline-card-image-wrapper">
+                        <img src="images/absorption-gi.jpg" alt="Intestinal Absorption">
+                    </div>
+                    <div class="timeline-card-content">
+                        <div class="timeline-time">30 min - 2 hours</div>
+                        <h3>Intestinal Absorption & Activation</h3>
+                        <p>The prodrug is absorbed in the small intestine. Esterases hydrolyze the axetil ester to release active cefuroxime into circulation.</p>
+                    </div>
+                </div>
+                <div class="timeline-marker">
+                    <i class="fas fa-wave-square"></i>
+                </div>
+            </div>
+
+            <div class="timeline-item fade-in">
+                <div class="timeline-card">
+                    <div class="timeline-card-image-wrapper">
+                        <img src="images/distribution-blood.jpg" alt="Distribution">
+                    </div>
+                    <div class="timeline-card-content">
+                        <div class="timeline-time">2 - 4 hours</div>
+                        <h3>Peak Plasma & Tissue Distribution</h3>
+                        <p>Cefuroxime reaches Cmax in blood and distributes to target tissues including respiratory tract, skin, and soft tissues.</p>
+                    </div>
+                </div>
+                <div class="timeline-marker">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+            </div>
+
+            <div class="timeline-item fade-in">
+                <div class="timeline-card">
+                    <div class="timeline-card-image-wrapper">
+                        <img src="images/excretion-kidney.jpg" alt="Renal Elimination">
+                    </div>
+                    <div class="timeline-card-content">
+                        <div class="timeline-time">4 - 12+ hours</div>
+                        <h3>Renal Elimination</h3>
+                        <p>The kidneys filter and excrete unchanged cefuroxime into urine. About 50% eliminated in 8 hours, complete in 12-24 hours.</p>
+                    </div>
+                </div>
+                <div class="timeline-marker">
+                    <i class="fas fa-tint"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Charts Section -->
+    <section class="charts-section section" id="pharmacokinetics">
+        <div class="section-header fade-in">
+            <div class="section-badge">
+                <i class="fas fa-chart-line"></i>
+                Data
+            </div>
+            <h2 class="section-title">Pharmacokinetic Parameters</h2>
+            <p class="section-subtitle">Visual representation of Cefuroxime's pharmacokinetic profile</p>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-card fade-in">
+                <h3><i class="fas fa-chart-area"></i> Plasma Concentration vs Time</h3>
+                <div class="chart-container">
+                    <canvas id="concentrationChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card fade-in">
+                <h3><i class="fas fa-chart-bar"></i> Tissue Distribution</h3>
+                <div class="chart-container">
+                    <canvas id="distributionChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card fade-in">
+                <h3><i class="fas fa-chart-pie"></i> Elimination Pathways</h3>
+                <div class="chart-container">
+                    <canvas id="eliminationChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card fade-in">
+                <h3><i class="fas fa-kidney"></i> Half-Life vs Renal Function</h3>
+                <div class="chart-container">
+                    <canvas id="renalChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Clinical Section -->
+    <section class="clinical-section section" id="clinical">
+        <div class="section-header fade-in">
+            <div class="section-badge">
+                <i class="fas fa-stethoscope"></i>
+                Clinical
+            </div>
+            <h2 class="section-title">Clinical Applications</h2>
+            <p class="section-subtitle">Understanding the practical implications of Cefuroxime's ADME properties</p>
+        </div>
+
+        <div class="clinical-grid">
+            <div class="clinical-card fade-in">
+                <div class="clinical-card-header">
+                    <div class="clinical-card-icon">
+                        <i class="fas fa-bacteria"></i>
+                    </div>
+                    <h3>Spectrum of Activity</h3>
+                </div>
+                <ul>
+                    <li><i class="fas fa-check"></i> Streptococcus pneumoniae</li>
+                    <li><i class="fas fa-check"></i> Haemophilus influenzae (β-lactamase +/-)</li>
+                    <li><i class="fas fa-check"></i> Moraxella catarrhalis</li>
+                    <li><i class="fas fa-check"></i> Staphylococcus aureus (MSSA)</li>
+                    <li><i class="fas fa-check"></i> E. coli, Klebsiella spp.</li>
+                </ul>
+            </div>
+
+            <div class="clinical-card fade-in">
+                <div class="clinical-card-header">
+                    <div class="clinical-card-icon">
+                        <i class="fas fa-notes-medical"></i>
+                    </div>
+                    <h3>Clinical Indications</h3>
+                </div>
+                <ul>
+                    <li><i class="fas fa-lungs"></i> Community-acquired pneumonia</li>
+                    <li><i class="fas fa-head-side-cough"></i> Acute otitis media</li>
+                    <li><i class="fas fa-wind"></i> Acute bacterial sinusitis</li>
+                    <li><i class="fas fa-band-aid"></i> Skin & soft tissue infections</li>
+                    <li><i class="fas fa-syringe"></i> Surgical prophylaxis (IV form)</li>
+                </ul>
+            </div>
+
+            <div class="clinical-card fade-in">
+                <div class="clinical-card-header">
+                    <div class="clinical-card-icon">
+                        <i class="fas fa-sliders-h"></i>
+                    </div>
+                    <h3>Dosing Adjustments</h3>
+                </div>
+                <ul>
+                    <li><i class="fas fa-check-circle"></i> CrCl > 30: No adjustment needed</li>
+                    <li><i class="fas fa-exclamation-circle"></i> CrCl 10-30: 250mg every 12 hours</li>
+                    <li><i class="fas fa-exclamation-triangle"></i> CrCl < 10: 250mg every 24 hours</li>
+                    <li><i class="fas fa-procedures"></i> Hemodialysis: Dose after session</li>
+                    <li><i class="fas fa-baby"></i> Pediatric: 15mg/kg every 12 hours</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Drug Interactions Section -->
+    <section class="interactions-section section" id="interactions">
+        <div class="interactions-header fade-in">
+            <div class="interactions-image-wrapper">
+                <img src="images/drug-interaction.jpg" alt="Drug Interactions">
+            </div>
+            <div class="interactions-intro">
+                <h2>Drug Interactions</h2>
+                <p>Important pharmacokinetic interactions affecting Cefuroxime's ADME profile. Understanding these interactions helps optimize therapy and prevent adverse outcomes.</p>
+            </div>
+        </div>
+
+        <div class="interactions-table-wrapper fade-in">
+            <table class="interactions-table">
+                <thead>
+                    <tr>
+                        <th>Interacting Drug</th>
+                        <th>Effect on ADME</th>
+                        <th>Significance</th>
+                        <th>Clinical Recommendation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Probenecid</strong></td>
+                        <td>↓ Renal tubular secretion</td>
+                        <td><span class="severity-badge moderate">Moderate</span></td>
+                        <td>↑ Cefuroxime levels by 50% - may be therapeutic</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Antacids / PPIs</strong></td>
+                        <td>↓ Absorption (↑ gastric pH)</td>
+                        <td><span class="severity-badge moderate">Moderate</span></td>
+                        <td>Take cefuroxime with food; separate by 2 hours</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Aminoglycosides</strong></td>
+                        <td>Synergistic + ↑ nephrotoxicity</td>
+                        <td><span class="severity-badge high">High</span></td>
+                        <td>Monitor renal function closely</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Loop Diuretics</strong></td>
+                        <td>↑ Nephrotoxicity risk</td>
+                        <td><span class="severity-badge moderate">Moderate</span></td>
+                        <td>Monitor renal function</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Oral Contraceptives</strong></td>
+                        <td>Theoretical ↓ efficacy</td>
+                        <td><span class="severity-badge low">Low</span></td>
+                        <td>Consider backup contraception</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Mechanism of Action -->
+    <section class="mechanism-section" id="mechanism">
+        <div class="mechanism-grid">
+            <div class="mechanism-content fade-in">
+                <h2>Mechanism of Action</h2>
+                <p>
+                    Cefuroxime exerts its bactericidal effect by inhibiting bacterial cell wall synthesis. 
+                    As a β-lactam antibiotic, it binds to penicillin-binding proteins (PBPs), disrupting 
+                    the final stage of peptidoglycan synthesis.
+                </p>
+                <ul class="mechanism-points">
+                    <li>
+                        <i class="fas fa-bullseye"></i>
+                        <span><strong>Target:</strong> Penicillin-binding proteins (PBP1a, PBP2, PBP3)</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-ban"></i>
+                        <span><strong>Inhibition:</strong> Transpeptidase activity blocked, preventing cross-linking</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-skull-crossbones"></i>
+                        <span><strong>Result:</strong> Weakened cell wall leads to osmotic lysis and cell death</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-shield-alt"></i>
+                        <span><strong>Resistance:</strong> Stable against many β-lactamases (2nd gen advantage)</span>
+                    </li>
+                </ul>
+            </div>
+            <div class="fade-in">
+                <div class="mechanism-image-wrapper">
+                    <img src="images/mechanism-action.jpg" alt="Mechanism of Action">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- References Section -->
+    <section class="references-section section" id="references">
+        <div class="section-header fade-in">
+            <div class="section-badge">
+                <i class="fas fa-book"></i>
+                Sources
+            </div>
+            <h2 class="section-title">References & Resources</h2>
+            <p class="section-subtitle">Scientific sources for further reading</p>
+        </div>
+
+        <div class="references-grid fade-in">
+            <div class="reference-item">
+                <p><strong>1.</strong> Goodman & Gilman's The Pharmacological Basis of Therapeutics, 14th Edition. Chapter 53: Penicillins, Cephalosporins, and Other β-Lactam Antibiotics. McGraw-Hill Education, 2023.</p>
+            </div>
+            <div class="reference-item">
+                <p><strong>2.</strong> DrugBank Database. Cefuroxime (DB01112). <a href="https://go.drugbank.com/drugs/DB01112" target="_blank">https://go.drugbank.com/drugs/DB01112</a></p>
+            </div>
+            <div class="reference-item">
+                <p><strong>3.</strong> PubChem Compound Summary: Cefuroxime (CID 5479529). National Center for Biotechnology Information. <a href="https://pubchem.ncbi.nlm.nih.gov/compound/5479529" target="_blank">PubChem Link</a></p>
+            </div>
+            <div class="reference-item">
+                <p><strong>4.</strong> Finn A, Straughn A, Meyer M, Chubb J. Effect of dose and food on the bioavailability of cefuroxime axetil. <em>Biopharm Drug Dispos.</em> 1987;8(6):519-526.</p>
+            </div>
+            <div class="reference-item">
+                <p><strong>5.</strong> Lexicomp Drug Information. Cefuroxime: Drug Information. UpToDate/Wolters Kluwer, 2024.</p>
+            </div>
+            <div class="reference-item">
+                <p><strong>6.</strong> Nix DE, Goodwin SD, Peloquin CA, et al. Antibiotic tissue penetration and its relevance. <em>Antimicrob Agents Chemother.</em> 1991;35(10):1953-1959.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div>
+                <div class="footer-logo">
+                    <div class="footer-logo-icon">
+                        <i class="fas fa-pills"></i>
+                    </div>
+                    <span>Cefuroxime ADME</span>
+                </div>
+                <p class="footer-text">Interactive Pharmacokinetics Educational Experience</p>
+            </div>
+            <div class="footer-links">
+                <a href="#hero">Back to Top</a>
+                <a href="#adme-overview">ADME Overview</a>
+                <a href="#clinical">Clinical Info</a>
+                <a href="#references">References</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hidden');
+            }, 1500);
+
+            initScrollAnimations();
+            initOrganInteractions();
+            initCharts();
+            initNavigation();
+        });
+
+        // ==================== SCROLL ANIMATIONS ====================
+        function initScrollAnimations() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.fade-in, .slide-left, .slide-right').forEach(el => {
+                observer.observe(el);
+            });
+        }
+
+        // ==================== VIDEO PLAYER ====================
+        function playVideo(videoId, btn) {
+            const video = document.getElementById(videoId);
+            if (video.paused) {
+                video.play();
+                btn.innerHTML = '<i class="fas fa-pause"></i>';
+                btn.classList.add('hidden');
+            } else {
+                video.pause();
+                btn.innerHTML = '<i class="fas fa-play"></i>';
+            }
+            
+            video.addEventListener('ended', () => {
+                btn.innerHTML = '<i class="fas fa-redo"></i>';
+                btn.classList.remove('hidden');
+            });
+
+            video.addEventListener('click', () => {
+                if (video.paused) {
+                    video.play();
+                    btn.classList.add('hidden');
+                } else {
+                    video.pause();
+                    btn.innerHTML = '<i class="fas fa-play"></i>';
+                    btn.classList.remove('hidden');
+                }
+            });
+        }
+
+        // ==================== SCROLL TO SECTION ====================
+        function scrollToSection(id) {
+            const element = document.getElementById(id);
+            if (element) {
+                const offset = 80;
+                const top = element.getBoundingClientRect().top + window.pageYOffset - offset;
+                window.scrollTo({ top, behavior: 'smooth' });
+            }
+        }
+
+        // ==================== ORGAN INTERACTIONS ====================
+        function initOrganInteractions() {
+            const hotspots = document.querySelectorAll('.organ-hotspot');
+            
+            const organData = {
+                brain: {
+                    title: 'Brain & CNS',
+                    subtitle: 'CSF Penetration Zone',
+                    icon: 'fa-brain',
+                    color: 'var(--distribution)',
+                    bgColor: 'rgba(37, 99, 235, 0.1)',
+                    description: 'Cefuroxime crosses the blood-brain barrier when meninges are inflamed, achieving CSF concentrations of 10-20% of serum levels. This makes it useful for treating bacterial meningitis caused by susceptible organisms.',
+                    stats: [
+                        { label: 'CSF Penetration', value: '10-20% (inflamed)' },
+                        { label: 'CSF Concentration', value: '1-5 μg/mL' },
+                        { label: 'Clinical Use', value: 'Bacterial meningitis' },
+                        { label: 'IV Dose (meningitis)', value: '1.5g every 8 hours' }
+                    ],
+                    image: 'images/brain-cns.jpg'
+                },
+                blood: {
+                    title: 'Cardiovascular System',
+                    subtitle: 'Systemic Distribution',
+                    icon: 'fa-heart',
+                    color: 'var(--distribution)',
+                    bgColor: 'rgba(37, 99, 235, 0.1)',
+                    description: 'Once absorbed, cefuroxime distributes throughout the body via the bloodstream. It binds partially to plasma proteins (33-50%, mainly albumin) with the free drug available for antimicrobial activity.',
+                    stats: [
+                        { label: 'Protein Binding', value: '33-50%' },
+                        { label: 'Volume of Distribution', value: '50L (0.25 L/kg)' },
+                        { label: 'Peak Concentration', value: '4-8 μg/mL' },
+                        { label: 'Distribution Space', value: 'Extracellular fluid' }
+                    ],
+                    image: 'images/distribution-blood.jpg'
+                },
+                stomach: {
+                    title: 'Stomach',
+                    subtitle: 'Initial Processing',
+                    icon: 'fa-capsules',
+                    color: 'var(--absorption)',
+                    bgColor: 'rgba(5, 150, 105, 0.1)',
+                    description: 'Cefuroxime axetil tablets begin dissolution in the acidic gastric environment. The drug is stable in stomach acid, and food significantly enhances absorption by 40-50%.',
+                    stats: [
+                        { label: 'Formulation', value: 'Cefuroxime axetil (prodrug)' },
+                        { label: 'Food Effect', value: '↑ absorption 40-50%' },
+                        { label: 'Acid Stability', value: 'Stable at pH 1-3' },
+                        { label: 'Recommendation', value: 'Take with meals' }
+                    ],
+                    image: 'images/absorption-gi.jpg'
+                },
+                intestine: {
+                    title: 'Small Intestine',
+                    subtitle: 'Primary Absorption Site',
+                    icon: 'fa-wave-square',
+                    color: 'var(--absorption)',
+                    bgColor: 'rgba(5, 150, 105, 0.1)',
+                    description: 'The small intestine is the primary site of cefuroxime absorption. Esterases in the intestinal mucosa rapidly hydrolyze the axetil ester prodrug, releasing active cefuroxime for absorption.',
+                    stats: [
+                        { label: 'Absorption Site', value: 'Duodenum/Jejunum' },
+                        { label: 'Bioavailability', value: '37-52%' },
+                        { label: 'Time to Peak', value: '2-3 hours' },
+                        { label: 'Mechanism', value: 'Esterase activation' }
+                    ],
+                    image: 'images/absorption-gi.jpg'
+                },
+                liver: {
+                    title: 'Liver',
+                    subtitle: 'Minimal Processing',
+                    icon: 'fa-disease',
+                    color: 'var(--metabolism)',
+                    bgColor: 'rgba(217, 119, 6, 0.1)',
+                    description: 'Unlike many drugs, cefuroxime undergoes minimal hepatic metabolism. The liver is NOT the primary site of drug transformation, making it safe to use in patients with hepatic impairment.',
+                    stats: [
+                        { label: 'Hepatic Metabolism', value: 'Minimal (<10%)' },
+                        { label: 'CYP450 Involvement', value: 'None significant' },
+                        { label: 'Active Metabolites', value: 'None produced' },
+                        { label: 'Hepatic Adjustment', value: 'Not required' }
+                    ],
+                    image: 'images/metabolism-liver.jpg'
+                },
+                kidney: {
+                    title: 'Kidneys',
+                    subtitle: 'Primary Elimination Route',
+                    icon: 'fa-filter',
+                    color: 'var(--excretion)',
+                    bgColor: 'rgba(220, 38, 38, 0.1)',
+                    description: 'The kidneys are the primary elimination organ for cefuroxime. More than 95% is excreted unchanged via glomerular filtration and active tubular secretion.',
+                    stats: [
+                        { label: 'Renal Excretion', value: '>95% unchanged' },
+                        { label: 'Half-life', value: '1-2 hours (normal)' },
+                        { label: 'Clearance', value: '~200 mL/min' },
+                        { label: 'Dose Adjustment', value: 'CrCl <30 mL/min' }
+                    ],
+                    image: 'images/excretion-kidney.jpg'
+                }
+            };
+
+            hotspots.forEach(hotspot => {
+                hotspot.addEventListener('click', function() {
+                    hotspots.forEach(h => h.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const organ = this.dataset.organ;
+                    const data = organData[organ];
+                    
+                    document.getElementById('panelIcon').innerHTML = `<i class="fas ${data.icon}"></i>`;
+                    document.getElementById('panelIcon').style.background = data.bgColor;
+                    document.getElementById('panelIcon').style.color = data.color;
+                    document.getElementById('panelTitle').textContent = data.title;
+                    document.getElementById('panelSubtitle').textContent = data.subtitle;
+                    document.getElementById('panelDescription').textContent = data.description;
+                    document.getElementById('panelImage').src = data.image;
+                    
+                    const statsHTML = data.stats.map(stat => `
+                        <div class="panel-stat">
+                            <div class="panel-stat-label">${stat.label}</div>
+                            <div class="panel-stat-value" style="color: ${data.color}">${stat.value}</div>
+                        </div>
+                    `).join('');
+                    document.getElementById('panelStats').innerHTML = statsHTML;
+                });
+            });
+        }
+
+        // ==================== CHARTS ====================
+        function initCharts() {
+            const chartColors = {
+                primary: '#2563eb',
+                secondary: '#7c3aed',
+                absorption: '#059669',
+                distribution: '#2563eb',
+                metabolism: '#d97706',
+                excretion: '#dc2626',
+                gray: '#64748b'
+            };
+
+            // Plasma Concentration Chart
+            new Chart(document.getElementById('concentrationChart'), {
+                type: 'line',
+                data: {
+                    labels: ['0', '0.5', '1', '1.5', '2', '2.5', '3', '4', '5', '6', '8', '10', '12'],
+                    datasets: [{
+                        label: 'Plasma Concentration (μg/mL)',
+                        data: [0, 1.5, 3.5, 5.5, 7, 6.5, 5.8, 4.2, 3, 2.1, 1, 0.5, 0.2],
+                        borderColor: chartColors.primary,
+                        backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 4,
+                        pointBackgroundColor: chartColors.primary,
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: true, labels: { color: chartColors.gray, font: { family: 'Inter' } } } },
+                    scales: {
+                        x: { title: { display: true, text: 'Time (hours)', color: chartColors.gray }, ticks: { color: chartColors.gray }, grid: { color: 'rgba(0,0,0,0.05)' } },
+                        y: { title: { display: true, text: 'Concentration (μg/mL)', color: chartColors.gray }, ticks: { color: chartColors.gray }, grid: { color: 'rgba(0,0,0,0.05)' } }
+                    }
+                }
+            });
+
+            // Distribution Chart
+            new Chart(document.getElementById('distributionChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Serum', 'Sputum', 'Bronchial', 'Pleural', 'Synovial', 'CSF*', 'Bone'],
+                    datasets: [{
+                        label: 'Tissue Penetration (%)',
+                        data: [100, 85, 75, 90, 80, 15, 30],
+                        backgroundColor: [ chartColors.primary, chartColors.absorption, chartColors.absorption, chartColors.secondary, '#ec4899', chartColors.metabolism, chartColors.excretion ],
+                        borderRadius: 8,
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { color: chartColors.gray }, grid: { display: false } },
+                        y: { title: { display: true, text: '% of Serum Level', color: chartColors.gray }, ticks: { color: chartColors.gray }, grid: { color: 'rgba(0,0,0,0.05)' } }
+                    }
+                }
+            });
+
+            // Elimination Chart
+            new Chart(document.getElementById('eliminationChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Renal (unchanged)', 'Renal (metabolites)', 'Biliary', 'Other'],
+                    datasets: [{ data: [92, 3, 3, 2], backgroundColor: [ chartColors.excretion, chartColors.metabolism, chartColors.absorption, chartColors.gray ], borderWidth: 0, hoverOffset: 10 }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { color: chartColors.gray, padding: 15, font: { family: 'Inter' } } } }
+                }
+            });
+
+            // Renal Function Chart
+            new Chart(document.getElementById('renalChart'), {
+                type: 'line',
+                data: {
+                    labels: ['0', '10', '20', '30', '40', '50', '60', '80', '100', '120'],
+                    datasets: [{ label: 'Half-life (hours)', data: [17, 9, 5, 3, 2.5, 2, 1.8, 1.5, 1.3, 1.2], borderColor: chartColors.excretion, backgroundColor: 'rgba(220, 38, 38, 0.1)', fill: true, tension: 0.4, borderWidth: 3 }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: true, labels: { color: chartColors.gray, font: { family: 'Inter' } } } },
+                    scales: {
+                        x: { title: { display: true, text: 'Creatinine Clearance (mL/min)', color: chartColors.gray }, ticks: { color: chartColors.gray }, grid: { color: 'rgba(0,0,0,0.05)' } },
+                        y: { title: { display: true, text: 'Half-life (hours)', color: chartColors.gray }, ticks: { color: chartColors.gray }, grid: { color: 'rgba(0,0,0,0.05)' } }
+                    }
+                }
+            });
+        }
+
+        // ==================== NAVIGATION ====================
+        function initNavigation() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        const offset = 80;
+                        const top = target.getBoundingClientRect().top + window.pageYOffset - offset;
+                        window.scrollTo({ top, behavior: 'smooth' });
+                    }
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+
+            window.addEventListener('scroll', () => {
+                const sections = ['hero', 'adme-overview', 'absorption', 'distribution', 'metabolism', 'excretion', 'clinical'];
+                const scrollPos = window.scrollY + 150;
+
+                sections.forEach(section => {
+                    const el = document.getElementById(section);
+                    if (el) {
+                        const top = el.offsetTop;
+                        const height = el.offsetHeight;
+                        if (scrollPos >= top && scrollPos < top + height) {
+                            navLinks.forEach(link => {
+                                link.classList.remove('active');
+                                if (link.getAttribute('href') === '#' + section) {
+                                    link.classList.add('active');
+                                }
+                            });
+                        }
+                    }
+                });
+            });
+        }
+    </script>
+</body>
+</html>
